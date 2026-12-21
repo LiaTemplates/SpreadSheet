@@ -1,0 +1,643 @@
+/* LiaScript supplies RGB channels for surfaces and a complete color for the accent. */
+.lia-spreadsheet {
+  --lia-spreadsheet-background: rgb(var(--color-background, 255, 255, 255));
+  --lia-spreadsheet-text: rgb(var(--color-text, 75, 75, 75));
+  --lia-spreadsheet-base-accent: rgb(var(--color-highlight, 20, 115, 117));
+  --lia-spreadsheet-accent: var(--color-accent, var(--lia-spreadsheet-base-accent));
+  --lia-spreadsheet-surface: rgb(var(--color-background, 248, 248, 248));
+  --lia-spreadsheet-border: rgb(var(--color-border, 214, 214, 214));
+  --lia-spreadsheet-muted: var(--lia-spreadsheet-text);
+  --lia-spreadsheet-header: rgba(var(--color-highlight, 20, 115, 117), 0.1);
+  --lia-spreadsheet-selection: rgba(var(--color-highlight, 20, 115, 117), 0.22);
+  --lia-spreadsheet-correct: rgb(var(--color-success, 63, 122, 42));
+  --lia-spreadsheet-incorrect: rgb(var(--color-failure, 191, 44, 26));
+  --lia-spreadsheet-radius: 0.55rem;
+  --jactive-color: var(--lia-spreadsheet-accent);
+
+  min-inline-size: 0;
+  margin-block: 0.7em;
+  color: var(--lia-spreadsheet-text);
+  color-scheme: light;
+  font-size: 0.9em;
+}
+
+:where(.lia-variant-dark) .lia-spreadsheet {
+  --lia-spreadsheet-background: rgb(var(--color-background, 50, 50, 50));
+  --lia-spreadsheet-text: rgb(var(--color-text, 255, 255, 255));
+  --lia-spreadsheet-surface: rgb(var(--color-background, 58, 58, 58));
+  --lia-spreadsheet-border: rgb(var(--color-border, 96, 96, 96));
+  --lia-spreadsheet-accent: var(--color-accent, rgb(var(--color-highlight, 116, 188, 190)));
+  --lia-spreadsheet-correct: rgb(var(--color-success, 154, 207, 123));
+  --lia-spreadsheet-incorrect: rgb(var(--color-failure, 255, 135, 120));
+
+  color-scheme: dark;
+}
+
+@supports (color: color-mix(in srgb, black, white)) {
+  .lia-spreadsheet {
+    --lia-spreadsheet-surface: color-mix(in srgb, var(--lia-spreadsheet-text) 5%, var(--lia-spreadsheet-background));
+    --lia-spreadsheet-border: color-mix(in srgb, rgb(var(--color-border, 240, 240, 240)), var(--lia-spreadsheet-text) 14%);
+    --lia-spreadsheet-muted: color-mix(in srgb, var(--lia-spreadsheet-text) 76%, var(--lia-spreadsheet-background));
+    --lia-spreadsheet-header: color-mix(in srgb, var(--lia-spreadsheet-accent) 9%, var(--lia-spreadsheet-background));
+    --lia-spreadsheet-selection: color-mix(in srgb, var(--lia-spreadsheet-accent) 20%, var(--lia-spreadsheet-background));
+  }
+
+  :where(.lia-variant-dark) .lia-spreadsheet {
+    --lia-spreadsheet-border: color-mix(in srgb, rgb(var(--color-border, 75, 75, 75)), var(--lia-spreadsheet-text) 14%);
+    --lia-spreadsheet-accent: var(--color-accent, color-mix(in srgb, var(--lia-spreadsheet-base-accent), white 50%));
+  }
+}
+
+.lia-spreadsheet-save-status:not(:empty) {
+  display: block;
+  margin-block-end: 0.7em;
+  color: rgb(var(--color-text, 75, 75, 75));
+  font-size: 0.8em;
+}
+
+/* Grid and selection */
+.lia-spreadsheet:not(.fullscreen) {
+  display: block;
+}
+
+.lia-spreadsheet.fullscreen {
+  margin: 0;
+  background-color: var(--lia-spreadsheet-background);
+}
+
+.lia-spreadsheet .jss_content {
+  scrollbar-color: var(--lia-spreadsheet-muted) var(--lia-spreadsheet-surface);
+}
+
+.lia-spreadsheet .jss_worksheet {
+  border-radius: var(--lia-spreadsheet-radius);
+  border-right-color: var(--lia-spreadsheet-border);
+  border-bottom-color: var(--lia-spreadsheet-border);
+  background-color: var(--lia-spreadsheet-background);
+  color: inherit;
+  font: inherit;
+}
+
+.lia-spreadsheet .jss_worksheet > :is(thead, tbody, tfoot) > tr > td {
+  border-top-color: var(--lia-spreadsheet-border);
+  border-left-color: var(--lia-spreadsheet-border);
+  line-height: 1.35;
+}
+
+.lia-spreadsheet .jss_worksheet > thead > tr > td {
+  padding-block: 0.45em;
+  background-color: var(--lia-spreadsheet-header);
+  font-weight: 600;
+}
+
+.lia-spreadsheet .jss_worksheet > thead > tr:first-child > td {
+  border-top: 2px solid var(--lia-spreadsheet-accent);
+}
+
+.lia-spreadsheet .jss_worksheet > thead > tr:first-child > td:first-child {
+  border-top-left-radius: var(--lia-spreadsheet-radius);
+}
+
+.lia-spreadsheet .jss_worksheet > thead > tr:first-child > td:last-child {
+  border-top-right-radius: var(--lia-spreadsheet-radius);
+}
+
+.lia-spreadsheet .jss_worksheet > tbody > tr > td:where(:not(.editor)) {
+  padding-block: 0.32em;
+}
+
+.lia-spreadsheet .jss_worksheet > tbody > tr > td.jss_freezed {
+  background-color: var(--lia-spreadsheet-background);
+}
+
+.lia-spreadsheet .jss_worksheet > tbody > tr > td:first-child,
+.lia-spreadsheet .jss_worksheet > tfoot > tr > td {
+  background-color: var(--lia-spreadsheet-surface);
+}
+
+.lia-spreadsheet .jss_worksheet > tbody > tr > td:first-child,
+.lia-spreadsheet .jss_worksheet > tbody > tr > td.readonly {
+  color: var(--lia-spreadsheet-muted);
+}
+
+.lia-spreadsheet .jss_worksheet :is(thead, tbody, tfoot) td.jss_freezed {
+  box-shadow: 1px 0 var(--lia-spreadsheet-border) !important;
+}
+
+.lia-spreadsheet .jss_worksheet > thead > tr > td.selected,
+.lia-spreadsheet .jss_worksheet > tbody > tr.selected > td:first-child,
+.lia-spreadsheet .jss_worksheet td:is(.highlight, .selection) {
+  background-color: var(--lia-spreadsheet-selection);
+}
+
+.lia-spreadsheet .jss_worksheet td.highlight-selected {
+  background-color: var(--lia-spreadsheet-header);
+}
+
+.lia-spreadsheet .jss_worksheet td:is(.highlight-top, .highlight-left) {
+  box-shadow: none;
+}
+
+.lia-spreadsheet .jss_worksheet td:is(.highlight-top, .selection-top, .copying-top) {
+  border-top-color: var(--lia-spreadsheet-accent);
+}
+
+.lia-spreadsheet .jss_worksheet td:is(.highlight-right, .selection-right, .copying-right) {
+  border-right-color: var(--lia-spreadsheet-accent);
+}
+
+.lia-spreadsheet .jss_worksheet td:is(.highlight-bottom, .selection-bottom, .copying-bottom) {
+  border-bottom-color: var(--lia-spreadsheet-accent);
+}
+
+.lia-spreadsheet .jss_worksheet td:is(.highlight-left, .selection-left, .copying-left) {
+  border-left-color: var(--lia-spreadsheet-accent);
+}
+
+.lia-spreadsheet .jss_worksheet td.error {
+  border-color: rgb(var(--color-failure, 191, 44, 26));
+}
+
+.lia-spreadsheet .jss_corner {
+  touch-action: none;
+  border-color: var(--lia-spreadsheet-background);
+  background-color: var(--lia-spreadsheet-accent);
+}
+
+/* Worksheet tabs and controls */
+.lia-spreadsheet.jtabs > .jtabs-headers-container {
+  margin-block-end: 0.45em;
+}
+
+.lia-spreadsheet.jtabs .jtabs-headers > div:not(.jtabs-border) {
+  border: 1px solid var(--lia-spreadsheet-border);
+  border-radius: var(--lia-spreadsheet-radius);
+  background-color: var(--lia-spreadsheet-surface);
+  color: inherit;
+  font-weight: 600;
+}
+
+.lia-spreadsheet.jtabs .jtabs-headers > div > div {
+  color: inherit;
+}
+
+.lia-spreadsheet.jtabs .jtabs-headers > div:not(.jtabs-border):hover {
+  background-color: var(--lia-spreadsheet-header);
+}
+
+.lia-spreadsheet.jtabs .jtabs-headers > div.jtabs-selected:not(.jtabs-border) {
+  border-color: var(--lia-spreadsheet-accent);
+  background-color: var(--lia-spreadsheet-selection);
+}
+
+.lia-spreadsheet.jtabs .jtabs-border {
+  background-color: var(--lia-spreadsheet-accent);
+}
+
+.lia-spreadsheet :is(input, select, textarea, button) {
+  color: inherit;
+  font: inherit;
+}
+
+.lia-spreadsheet :is(input[type="checkbox"], input[type="radio"]) {
+  accent-color: var(--lia-spreadsheet-accent);
+}
+
+.lia-spreadsheet :is(.jss_search, .jss_pagination select, .jss_pagination > div > div, .jss_toolbar) {
+  border: 1px solid var(--lia-spreadsheet-border);
+  border-radius: var(--lia-spreadsheet-radius);
+  background-color: var(--lia-spreadsheet-surface);
+}
+
+.lia-spreadsheet :is(.jss_pagination > div > div:hover, .jtoolbar-item:hover, .jtoolbar-active) {
+  background-color: var(--lia-spreadsheet-header);
+}
+
+.lia-spreadsheet .jss_pagination > div > .jss_page_selected {
+  border-color: var(--lia-spreadsheet-accent);
+  background-color: var(--lia-spreadsheet-selection);
+}
+
+.lia-spreadsheet :is(.material-icons, .material-symbols-outlined) {
+  color: inherit;
+  font-family: inherit;
+  font-style: normal;
+}
+
+.lia-spreadsheet [data-spreadsheet-icon] {
+  line-height: 1;
+}
+
+.lia-spreadsheet [data-spreadsheet-icon] > svg {
+  display: inline-block;
+  width: 1.15em;
+  height: 1.15em;
+  vertical-align: middle;
+}
+
+.lia-spreadsheet .jcontextmenu > div::before,
+.lia-spreadsheet .jmodal_title[data-icon]::before {
+  content: none;
+}
+
+.lia-spreadsheet .jss_worksheet .editor .jclose::after,
+.lia-spreadsheet .jeditor .jsnippet::after {
+  font-family: inherit !important;
+  content: "×";
+}
+
+.lia-spreadsheet .jupload.input::before {
+  font-family: inherit;
+  content: "↓";
+}
+
+.lia-spreadsheet :is(.jupload:not(.input), .jphoto):empty::before {
+  font-family: inherit;
+  content: "↑";
+}
+
+.lia-spreadsheet .jpanel-action[data-action="rotate"]::before {
+  font-family: inherit;
+  content: "↻";
+}
+
+.lia-spreadsheet .jslider-left::before {
+  font-family: inherit;
+  content: "‹";
+}
+
+.lia-spreadsheet .jslider-right::after {
+  font-family: inherit;
+  content: "›";
+}
+
+.lia-spreadsheet .lia-spreadsheet-style-preset {
+  appearance: auto;
+  max-inline-size: 15em;
+  min-block-size: 2rem;
+  padding: 0.2em 0.45em;
+  border: 1px solid var(--lia-spreadsheet-border);
+  border-radius: var(--lia-spreadsheet-radius);
+  background-color: var(--lia-spreadsheet-background);
+}
+
+.lia-spreadsheet :is(.jss_container, .jss_search, select, button, input[type="checkbox"], input[type="radio"]):focus-visible {
+  outline: 2px solid var(--lia-spreadsheet-accent);
+  outline-offset: -2px;
+}
+
+/* jSuites pop-ups belonging to this spreadsheet */
+.lia-spreadsheet :is(
+  .jcontextmenu,
+  .jdropdown-default .jdropdown-content,
+  .jdropdown-picker .jdropdown-container,
+  .jdropdown-searchbar.jdropdown-focus,
+  .jcalendar-content,
+  .jcolor-content,
+  .jpicker-content,
+  .jtoolbar-floating,
+  .jss_worksheet .editor .jss_richtext,
+  .jss_worksheet .editor .jupload
+) {
+  border: 1px solid var(--lia-spreadsheet-border);
+  border-radius: var(--lia-spreadsheet-radius);
+  background-color: var(--lia-spreadsheet-background);
+  color: var(--lia-spreadsheet-text);
+  box-shadow: 0 0.25rem 1rem rgb(0 0 0 / 22%);
+}
+
+.lia-spreadsheet :is(
+  .jcontextmenu > div.header,
+  .jdropdown,
+  .jdropdown-container,
+  .jdropdown-content,
+  .jdropdown-group,
+  .jdropdown-item,
+  .jdropdown-close,
+  .jdropdown-container-header,
+  .jcalendar-table > table,
+  .jcalendar-done,
+  .jcalendar-update,
+  .jtoolbar-mobile
+) {
+  background-color: var(--lia-spreadsheet-background);
+}
+
+.lia-spreadsheet :is(.jcontextmenu > div, .jcontextmenu > div a, .jdropdown-item) {
+  color: inherit;
+  font-family: inherit;
+}
+
+.lia-spreadsheet :is(
+  .jcontextmenu > div:hover,
+  .jdropdown .jdropdown-item:hover,
+  .jdropdown .jdropdown-cursor,
+  .jdropdown .jdropdown-selected,
+  .jcalendar-table .jcalendar-selected
+) {
+  background-color: var(--lia-spreadsheet-selection);
+  color: var(--lia-spreadsheet-text);
+}
+
+.lia-spreadsheet :is(.jcontextmenu .jcontextmenu-disabled a, .jcontextmenu .jcontextmenu-disabled::before, .jcalendar-disabled) {
+  color: var(--lia-spreadsheet-muted);
+}
+
+.lia-spreadsheet :is(.jcalendar-weekday, .jcalendar-content select) {
+  background-color: var(--lia-spreadsheet-surface);
+}
+
+.lia-spreadsheet :is(.jcontextmenu hr, .jdropdown-item, .jdropdown-group-name, .jcalendar-update, .jcolor-controls) {
+  border-color: var(--lia-spreadsheet-border);
+}
+
+.lia-spreadsheet :is(.jcalendar-prev, .jcalendar-next) {
+  background-image: none;
+}
+
+.lia-spreadsheet :is(.jcalendar-prev, .jcalendar-next)::after {
+  display: block;
+  width: 0.45em;
+  height: 0.45em;
+  margin-inline: auto;
+  border: solid var(--lia-spreadsheet-accent);
+  border-width: 0 2px 2px 0;
+  transform: rotate(135deg);
+  content: "";
+}
+
+.lia-spreadsheet .jcalendar-next::after {
+  transform: rotate(-45deg);
+}
+
+.lia-spreadsheet :is(.jcalendar-sunday, .jcalendar_warning) {
+  color: rgb(var(--color-failure, 191, 44, 26));
+}
+
+/* Toolbar menus */
+.lia-spreadsheet .jss_toolbar .jpicker-header {
+  position: relative;
+  border-radius: 0.3rem;
+  background-image: none;
+}
+
+.lia-spreadsheet .jss_toolbar .jpicker-header::after {
+  position: absolute;
+  inset-inline-end: 0.45em;
+  top: 50%;
+  width: 0.38em;
+  height: 0.38em;
+  border: solid var(--lia-spreadsheet-muted);
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+  content: "";
+}
+
+.lia-spreadsheet .jss_toolbar :is(.jpicker-header:hover, .jpicker-focus > .jpicker-header, .jtoolbar-arrow-selected) {
+  background-color: var(--lia-spreadsheet-selection);
+}
+
+.lia-spreadsheet .jss_toolbar .jpicker:focus > .jpicker-header {
+  outline: 1px solid var(--lia-spreadsheet-accent);
+  outline-offset: -1px;
+}
+
+.lia-spreadsheet .jss_toolbar .jpicker-content {
+  scrollbar-color: var(--lia-spreadsheet-muted) var(--lia-spreadsheet-surface);
+}
+
+.lia-spreadsheet .jss_toolbar .jpicker-content::-webkit-scrollbar-track {
+  background-color: var(--lia-spreadsheet-surface);
+}
+
+.lia-spreadsheet .jss_toolbar .jpicker-content::-webkit-scrollbar-thumb {
+  border-radius: 1rem;
+  background-color: var(--lia-spreadsheet-muted);
+}
+
+.lia-spreadsheet .jss_toolbar .jpicker-columns {
+  box-sizing: content-box;
+}
+
+.lia-spreadsheet .jss_toolbar .jpicker-content > div {
+  border-radius: 0.25rem;
+}
+
+.lia-spreadsheet .jss_toolbar .jpicker-content > div:hover {
+  background-color: var(--lia-spreadsheet-selection);
+}
+
+.lia-spreadsheet .jss_toolbar .jtoolbar-divisor {
+  background-color: var(--lia-spreadsheet-border);
+}
+
+.lia-spreadsheet .jss_toolbar .jtoolbar-arrow {
+  border-color: var(--lia-spreadsheet-border);
+  background-image:
+    radial-gradient(circle, currentColor 1.25px, transparent 1.75px),
+    radial-gradient(circle, currentColor 1.25px, transparent 1.75px),
+    radial-gradient(circle, currentColor 1.25px, transparent 1.75px);
+  background-position: center calc(50% - 4px), center, center calc(50% + 4px);
+  background-size: 4px 4px;
+}
+
+/* JSSpreadsheet renders line weight and line style samples with inline colors. */
+.lia-spreadsheet .jss_toolbar .jpicker-columns :is(.jpicker-header, .jpicker-item) > div[style*="width: 30px"][style*="background-color: black"] {
+  background-color: currentColor !important;
+}
+
+.lia-spreadsheet .jss_toolbar .jpicker-columns :is(.jpicker-header, .jpicker-item) > div[style*="width: 30px"][style*="border-top:"][style*=" black"] {
+  border-top-color: currentColor !important;
+}
+
+.lia-spreadsheet .jss_toolbar .jcolor-controls div:hover {
+  background-color: var(--lia-spreadsheet-header);
+}
+
+.lia-spreadsheet .jss_toolbar .jcolor-sliders-input-container > label {
+  color: var(--lia-spreadsheet-muted);
+}
+
+.lia-spreadsheet .jss_toolbar .jcolor-sliders input {
+  background-color: var(--lia-spreadsheet-border);
+}
+
+.lia-spreadsheet .jss_toolbar .jcolor-sliders input::-webkit-slider-thumb {
+  background-color: var(--lia-spreadsheet-accent);
+  border-color: var(--lia-spreadsheet-background);
+}
+
+.lia-spreadsheet .jss_toolbar .jcolor-sliders input::-moz-range-thumb {
+  background-color: var(--lia-spreadsheet-accent);
+  border-color: var(--lia-spreadsheet-background);
+}
+
+.lia-spreadsheet .jss_toolbar .jcolor-sliders-final-color > div {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  -webkit-text-fill-color: var(--lia-spreadsheet-text);
+}
+
+.lia-spreadsheet .jss_toolbar .jcolor-sliders-final-color > div::before {
+  width: 1em;
+  height: 1em;
+  border: 1px solid var(--lia-spreadsheet-border);
+  border-radius: 0.2em;
+  background-color: currentColor;
+  content: "";
+}
+
+/* Formula references */
+.lia-spreadsheet {
+  --lia-formula-color-0: var(--color-accent, rgb(var(--color-highlight, 20, 115, 117)));
+  --lia-formula-color-1: #a92c79;
+  --lia-formula-color-2: #a65208;
+  --lia-formula-color-3: #5740a7;
+  --lia-formula-color-4: #256330;
+  --lia-formula-color-5: #115b96;
+}
+:where(.lia-variant-dark) .lia-spreadsheet {
+  --lia-formula-color-1: #ff91d2;
+  --lia-formula-color-2: #ffba78;
+  --lia-formula-color-3: #c1aeff;
+  --lia-formula-color-4: #93df99;
+  --lia-formula-color-5: #93c9ff;
+}
+.lia-spreadsheet .jss_worksheet > tbody > tr > td.lia-formula-editing,
+.lia-spreadsheet .jss_worksheet > tbody > tr > td.lia-formula-reference {
+  position: relative;
+}
+.lia-spreadsheet .lia-formula-editing {
+  z-index: 1;
+}
+.lia-spreadsheet .jss_worksheet .lia-formula-editing > .lia-formula-input {
+  color: transparent;
+  caret-color: var(--lia-spreadsheet-text, rgb(var(--color-text, 75, 75, 75)));
+}
+.lia-spreadsheet .lia-formula-mirror {
+  position: absolute;
+  inset: 0 auto auto 0;
+  display: block;
+  align-content: center;
+  box-sizing: border-box;
+  overflow: hidden;
+  color: var(--lia-spreadsheet-text, rgb(var(--color-text, 75, 75, 75)));
+  white-space: pre;
+  pointer-events: none;
+}
+.lia-spreadsheet .lia-formula-mirror[data-multiline] {
+  align-content: start;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+.lia-spreadsheet .lia-formula-reference::after {
+  position: absolute;
+  inset: 0;
+  box-shadow: var(--lia-formula-reference-edges, none);
+  pointer-events: none;
+  content: "";
+}
+
+@supports (color: color-mix(in srgb, black, white)) {
+  .lia-spreadsheet .lia-formula-reference::after {
+    background: color-mix(in srgb, var(--lia-formula-reference-color) 12%, transparent);
+  }
+}
+
+.lia-formula-help {
+  position: fixed;
+  inset: auto;
+  z-index: 45;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(36rem, calc(100vw - 16px));
+  margin: 0;
+  padding: 0.4em 0.65em;
+  border: 1px solid var(--lia-spreadsheet-border);
+  border-radius: var(--lia-spreadsheet-radius);
+  background: var(--lia-spreadsheet-surface);
+  color: var(--lia-spreadsheet-text);
+  box-shadow: 0 0.2rem 0.65rem rgb(0 0 0 / 18%);
+  font-family: inherit;
+  font-size: 0.95em;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+.lia-formula-help strong {
+  padding: 0.05em 0.2em;
+  border-radius: 0.2em;
+  background: var(--lia-spreadsheet-selection);
+  text-decoration: underline var(--lia-spreadsheet-accent) 2px;
+  text-underline-offset: 0.2em;
+}
+
+.lia-formula-help > span {
+  margin-inline-start: 0.55em;
+  color: var(--lia-spreadsheet-muted);
+  font-size: 0.85em;
+}
+
+.lia-formula-help.lia-formula-suggestions {
+  max-height: min(19rem, 45vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.2em;
+  pointer-events: auto;
+}
+
+.lia-formula-suggestions [role="option"] {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) auto;
+  gap: 0.5em;
+  align-items: baseline;
+  padding: 0.35em 0.55em;
+  border-radius: 0.25em;
+  cursor: pointer;
+}
+
+.lia-formula-suggestions [role="option"]:hover,
+.lia-formula-suggestions [aria-selected="true"] {
+  background: var(--lia-spreadsheet-selection);
+}
+
+.lia-formula-suggestions [aria-selected="true"] {
+  outline: 1px solid var(--lia-spreadsheet-accent);
+  outline-offset: -1px;
+}
+
+.lia-formula-suggestions [role="option"] > span:nth-child(2) {
+  color: var(--lia-spreadsheet-muted);
+  font-size: 0.85em;
+}
+
+.lia-formula-suggestions kbd {
+  padding: 0.05em 0.3em;
+  border: 1px solid var(--lia-spreadsheet-border);
+  border-radius: 0.2em;
+  color: var(--lia-spreadsheet-muted);
+  font: inherit;
+  font-size: 0.75em;
+}
+
+.lia-spreadsheet .jss_worksheet td.lia-exercise-answer:where(:not(.highlight, .selection)) {
+  background-color: var(--lia-spreadsheet-surface);
+}
+
+.lia-spreadsheet .jss_worksheet td.lia-exercise-locked:where(:not(.highlight, .selection)) {
+  background-color: var(--lia-spreadsheet-header);
+  color: var(--lia-spreadsheet-text);
+}
+
+.lia-spreadsheet .jss_worksheet td[data-lia-quiz-result="correct"]:not(.editor) {
+  outline: 1px solid var(--lia-spreadsheet-correct);
+  outline-offset: -2px;
+}
+
+.lia-spreadsheet .jss_worksheet td[data-lia-quiz-result="incorrect"]:not(.editor) {
+  outline: 1px dashed var(--lia-spreadsheet-incorrect);
+  outline-offset: -2px;
+}
