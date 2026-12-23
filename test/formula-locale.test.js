@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import formula from "@jspreadsheet/formula";
 import { prepareFormula, shiftFormula } from "../src/formula-locale.js";
+import { cleanFormulaResult, formatDecimalComma, parseDecimalComma } from "../src/number-locale.js";
 
 function calculate(source, cells, locale) {
   return formula(prepareFormula(source, locale).expression.slice(1), cells);
@@ -16,6 +17,22 @@ test("German names, booleans and decimals are translated without changing quoted
   assert.equal(calculate('=ABS(-1,5)', {}, 'de-DE'), 1.5);
   assert.equal(calculate('=ROUND(1.25,1)'), 1.3);
   assert.equal(calculate('=SUM(1,2)'), 3);
+});
+
+test("decimal references and floating-point tails display the correct measurement", () => {
+  const { expression, decimalComma } = prepareFormula("=B2*9,81");
+  const result = formula(expression.slice(1), { B2: parseDecimalComma("0,05", undefined, decimalComma) });
+  assert.equal(formatDecimalComma(cleanFormulaResult(result)), "0,4905");
+  assert.equal(parseDecimalComma("0,05"), 0.05);
+  assert.equal(parseDecimalComma("1,234"), "1,234");
+  assert.equal(parseDecimalComma("1.234,56"), 1234.56);
+  assert.equal(parseDecimalComma("-1.234.567,89"), -1234567.89);
+  assert.equal(parseDecimalComma("1,234.56"), "1,234.56");
+  assert.equal(parseDecimalComma("1.234,56", { decimal: "." }, decimalComma), "1.234,56");
+  assert.equal(parseDecimalComma("1,234", undefined, decimalComma), 1.234);
+  assert.equal(parseDecimalComma("1,234", { decimal: "." }, decimalComma), "1,234");
+  assert.equal(cleanFormulaResult(1 / 3), 1 / 3);
+  assert.equal(cleanFormulaResult(100000000000000.02), 100000000000000.02);
 });
 
 test("ranges stay two-dimensional and contribute all cell dependencies", () => {

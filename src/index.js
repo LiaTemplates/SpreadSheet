@@ -7,6 +7,7 @@ import { containsSequence, prepareSequence } from "./sequence-quiz.js";
 import { createStylePresetsPlugin } from "./style-presets.js";
 import { observeIcons } from "./icons.js";
 import { createWorkbookPersistence } from "./workbook-persistence.js";
+import { isGermanLocale } from "./number-locale.js";
 import "jsuites/dist/jsuites.css";
 import "jspreadsheet-ce/dist/jspreadsheet.css";
 import "./spreadsheet.css";
@@ -206,6 +207,7 @@ function createCourse(course) {
       const initialize = () => jspreadsheet(grid, {
         contextMenu: cellContextMenu,
         ...options,
+        liaDecimalComma: isGermanLocale(document.documentElement.lang) || isGermanLocale(options.formulaLocale),
         onevent(...args) {
           if (args[0] === "onload") args[1].worksheets.forEach(markExerciseCells);
           if (quizValueChanges.has(args[0])) grid.clearQuizFeedback();

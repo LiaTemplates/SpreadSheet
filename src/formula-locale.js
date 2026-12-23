@@ -1,4 +1,5 @@
 import formula from "@jspreadsheet/formula";
+import { isGermanLocale } from "./number-locale.js";
 import germanNames from "./locales/de-DE.json" with { type: "json" };
 
 const formulaTokens = /(?<literal>"(?:[^"]|"")*(?:"|$)|'(?:[^']|'')*(?:'|$))|(?<name>\$?[\p{L}_][\p{L}\d_.$]*)|(?<number>(?:\d+(?:[.,]\d+)?|[.,]\d+)(?:[Ee][+-]?\d+)?)|\S/gu;
@@ -7,7 +8,7 @@ const engineNames = { "STDEV.S": "STDEVS", "STDEV.P": "STDEVP", "VAR.S": "VARS",
 
 function usesDecimalComma(tokens, locale) {
   const language = typeof locale === "string" ? locale.toLowerCase().split("-")[0] : undefined;
-  if (language === "de") return true;
+  if (isGermanLocale(locale)) return true;
   if (language === "en") return false;
 
   let hasFunction = false;
@@ -110,5 +111,5 @@ export function prepareFormula(source, locale) {
     expression += value;
   }
 
-  return { expression: expression + source.slice(offset), references: [...references] };
+  return { expression: expression + source.slice(offset), references: [...references], decimalComma };
 }
