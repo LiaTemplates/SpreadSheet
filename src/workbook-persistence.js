@@ -5,49 +5,6 @@ const changes = new Set([
   "onchangeheader", "onmerge", "oncreateworksheet", "ondeleteworksheet",
 ]);
 
-let database;
-
-function openDatabase() {
-  database ??= new Promise((resolve, reject) => {
-    const request = indexedDB.open("lia-spreadsheet", 1);
-    request.onupgradeneeded = () => request.result.createObjectStore("workbooks");
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
-  return database;
-}
-
-async function readWorkbook(key) {
-  const db = await openDatabase();
-  return new Promise((resolve, reject) => {
-    const request = db.transaction("workbooks").objectStore("workbooks").get(key);
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
-}
-
-async function writeWorkbook(key, revision, snapshot) {
-  const db = await openDatabase();
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction("workbooks", "readwrite");
-    const store = transaction.objectStore("workbooks");
-    const request = store.get(key);
-    let savedRevision = null;
-    request.onsuccess = () => {
-      if ((request.result?.revision ?? 0) !== revision) return;
-      try {
-        savedRevision = revision + 1;
-        store.put({ ...snapshot, revision: savedRevision }, key);
-      } catch (error) {
-        reject(error);
-        transaction.abort();
-      }
-    };
-    transaction.oncomplete = () => resolve(savedRevision);
-    transaction.onabort = () => reject(transaction.error);
-  });
-}
-
 function saveStyles(worksheet) {
   const styles = worksheet.getStyle();
   for (const [address, css] of Object.entries(styles)) {
@@ -62,7 +19,9 @@ function saveStyles(worksheet) {
 export function createWorkbookPersistence(course, id, options) {
   if (!options.worksheets?.length || options.worksheets.some((sheet) => sheet.persistence)) return;
 
-  const key = JSON.stringify([course, id]);
+  const layer = window.LIA?.classroom?.layer?.(`lia-spreadsheet:${JSON.stringify([course, id])}`);
+  if (!layer) return;
+
   const authoredSheets = options.worksheets.slice();
   const sheetOrigins = new WeakMap(authoredSheets.map((sheet, index) => [sheet, index]));
   const authoredColumns = authoredSheets.map((sheet) => sheet.columns?.slice() ?? []);
@@ -73,7 +32,6 @@ export function createWorkbookPersistence(course, id, options) {
   let workbook;
   let mergeObserver;
   let signature;
-  let revision = 0;
   let queued = false;
   let saving = false;
   let unavailable = false;
@@ -88,6 +46,8 @@ export function createWorkbookPersistence(course, id, options) {
   }
 
   async function restore() {
+    let unsubscribe;
+    let timeout;
     try {
       // A template update can reuse a macro position for a different workbook.
       signature = JSON.stringify(authoredSheets.map(({ worksheetName, columns, data, csv, url, liaCellExercise }) => [
@@ -98,10 +58,14 @@ export function createWorkbookPersistence(course, id, options) {
         data, csv, url,
         ...(liaCellExercise ? [liaCellExercise.required.map(({ values, ...bounds }) => bounds), liaCellExercise.locked] : []),
       ]));
-      const stored = await readWorkbook(key);
-      revision = stored?.revision ?? 0;
+      // LiaScript notifies subscribers after loading the saved layer.
+      const stored = await new Promise((resolve, reject) => {
+        timeout = setTimeout(reject, 5000);
+        unsubscribe = layer.on(() => resolve(layer.get()[0]));
+      });
       if (stored?.signature === signature && stored.sheets?.length) {
-        options.worksheets = stored.sheets.map((sheet) => {
+        // LiaScript freezes stored values. JSSpreadsheet mutates its configuration.
+        options.worksheets = JSON.parse(JSON.stringify(stored.sheets)).map((sheet) => {
           const original = authoredSheets[sheet.origin];
           const columns = sheet.columns.map((column) => {
             const restored = { ...authoredColumns[sheet.origin]?.[column.origin], ...column.format };
@@ -125,7 +89,10 @@ export function createWorkbookPersistence(course, id, options) {
         });
       }
     } catch {
-      fail("Local spreadsheet storage is unavailable.");
+      fail("LiaScript could not restore the spreadsheet. Changes are kept for this session.");
+    } finally {
+      clearTimeout(timeout);
+      unsubscribe?.();
     }
   }
 
@@ -165,14 +132,9 @@ export function createWorkbookPersistence(course, id, options) {
     queued = false;
     try {
       const sheets = workbook.worksheets.map(readSheet);
-      const updatedRevision = await writeWorkbook(key, revision, { signature, sheets });
-      if (updatedRevision === null) {
-        fail("This workbook changed in another tab. Local saving is paused here.");
-      } else {
-        revision = updatedRevision;
-      }
+      await layer.set([{ signature, sheets }]);
     } catch {
-      fail("Spreadsheet changes could not be saved on this device.");
+      fail("LiaScript could not save the spreadsheet changes.");
     } finally {
       saving = false;
       if (queued) scheduleSave();

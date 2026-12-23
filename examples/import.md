@@ -1,6 +1,7 @@
 <!--
 author: André Dietrich, Martin Lommatzsch
 language: de
+version: 0.1.0
 mode: Slides
 import: ../README.md
 -->

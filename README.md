@@ -1,6 +1,6 @@
 <!--
 author: André Dietrich, Martin Lommatzsch
-version: 0.0.1
+version: 1.0.0
 logo: ./img/logo.png
 comment: Editable spreadsheets in LiaScript.
 
@@ -315,7 +315,8 @@ Type `=` in an editable cell and click another cell to insert its address. Drag 
 ### Persistence
 
 Edit a cell or apply a cell style, then reload the course to check your changes.
-The spreadsheet saves committed values, formulas and styles on this device. Open the same course in the same browser profile to see them again.
+The spreadsheet saves committed values, formulas, styles and worksheet layout through LiaScript's course state. In the browser, reopen the same course and major version in the same profile to restore them. The hosted player requires `version: 1.0.0` or later to restore saved state after a reload. Spreadsheet quizzes can be answered and checked in `0.x` courses as well.
+This requires LiaScript 2.5.0 or later. In a LiaScript classroom, saved workbooks follow the classroom's visibility rules for quiz answers.
 Set `"localPersistence": false` at workbook level to keep changes for the current course session only.
 
 ````markdown
